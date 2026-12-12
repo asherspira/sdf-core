@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { sdOctahedron, sdParallelepiped, sdPyramid } from '../src/index.js';
+import { sdFacetedGem, sdOctahedron, sdParallelepiped, sdPyramid } from '../src/index.js';
 import type { Vec3 } from '../src/index.js';
 import { randomPoint, rng } from './helpers.js';
 
@@ -97,5 +97,37 @@ describe('exactness vs brute-force polyhedron distance', () => {
       tris.push(...quad(v(-1, -1, s), v(1, -1, s), v(1, 1, s), v(-1, 1, s)));
     }
     expect(check((p) => sdParallelepiped(p, b, sx, sz), tris, 1.8, 4)).toBeLessThan(1e-9);
+  });
+
+  it('facetedGem (octagonal brilliant and a 5-sided cut)', () => {
+    const mesh = (girdleRadius: number, tableRadius: number, crownHeight: number, pavilionDepth: number, facets: number) => {
+      const height = crownHeight + pavilionDepth;
+      const yTop = 0.5 * height;
+      const yGirdle = yTop - crownHeight;
+      const yCulet = -0.5 * height;
+      const ring = (inradius: number, y: number): V[] => {
+        const circum = inradius / Math.cos(Math.PI / facets);
+        const verts: V[] = [];
+        for (let k = 0; k < facets; k++) {
+          const phi = ((2 * k + 1) * Math.PI) / facets;
+          verts.push([circum * Math.sin(phi), y, circum * Math.cos(phi)]);
+        }
+        return verts;
+      };
+      const table = ring(tableRadius, yTop);
+      const girdle = ring(girdleRadius, yGirdle);
+      const culet: V = [0, yCulet, 0];
+      const center: V = [0, yTop, 0];
+      const tris: [V, V, V][] = [];
+      for (let k = 0; k < facets; k++) {
+        const k1 = (k + 1) % facets;
+        tris.push([center, table[k]!, table[k1]!]);
+        tris.push(...quad(table[k]!, girdle[k]!, girdle[k1]!, table[k1]!));
+        tris.push([culet, girdle[k]!, girdle[k1]!]);
+      }
+      return tris;
+    };
+    expect(check((p) => sdFacetedGem(p, 0.9, 0.5, 0.32, 0.78, 8), mesh(0.9, 0.5, 0.32, 0.78, 8), 1.6, 5)).toBeLessThan(1e-9);
+    expect(check((p) => sdFacetedGem(p, 1.1, 0.4, 0.45, 1.1, 5), mesh(1.1, 0.4, 0.45, 1.1, 5), 2.2, 6)).toBeLessThan(1e-9);
   });
 });

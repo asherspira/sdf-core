@@ -1,6 +1,6 @@
 # sdf-core
 
-Zero-dependency, dual-target (**TypeScript + GLSL ES 3.00**) signed distance functions: 24 curated 3D primitives,
+Zero-dependency, dual-target (**TypeScript + GLSL ES 3.00**) signed distance functions: 31 curated 3D primitives,
 hard and smooth CSG operations, and distance-to-weight falloff helpers — all in one canonical
 right-handed **Y-up** space, with self-describing metadata for auto-generated UI sliders and KaTeX/MathJax formula drawers.
 
@@ -88,6 +88,13 @@ torus.glslFunctionName; // 'sdTorus'
 | `link` | Chain Link | Y | true | `halfLength`, `majorRadius`, `minorRadius` |
 | `solidAngle` | Solid Angle (Spherical Sector) | Y | true | `radius`, `halfAngle` |
 | `ellipsoid` | Ellipsoid (bound) | isotropic | false | `radii` |
+| `bicone` | Bicone | Y | true | `radius`, `halfHeight` |
+| `deathStar` | Death Star | Y | true | `radius`, `cutRadius`, `separation` |
+| `rhombicPrism` | Rhombic Prism | Y | true | `halfWidth`, `halfDepth`, `halfHeight`, `cornerRadius` |
+| `starPrism` | Star Prism | Y | true | `outerRadius`, `points`, `angleDivisor`, `halfHeight` |
+| `facetedGem` | Faceted Gem | Y | true | `girdleRadius`, `tableRadius`, `crownHeight`, `pavilionDepth`, `facets` |
+| `spurGear` | Spur Gear | Y | true | `rootRadius`, `tipRadius`, `boreRadius`, `teeth`, `toothHalfAngleBase`, `toothHalfAngleTip`, `halfHeight` |
+| `supertoroid` | Supertoroid (bound) | Y | false | `majorRadius`, `minorRadius`, `ringExponent`, `tubeExponent` |
 
 Operations: `opUnion`, `opSubtraction` (a minus b), `opIntersection`, `opSmoothUnion`, `opSmoothSubtraction`,
 `opSmoothIntersection` (quadratic polynomial smooth min/max, blend width `k`; smooth ops are bounds, not exact).
@@ -107,4 +114,6 @@ npm run check:glsl  # compiles every GLSL snippet with glslangValidator (needs a
 
 Formulas are curated from Inigo Quilez's distance-function articles (MIT) and standard computational geometry;
 the pyramid adds two exactness fixes and the parallelepiped is an original exact convex-polyhedron distance.
+The bicone, death star, rhombus and star follow those sources (re-oriented to Y-up); the faceted gem and spur gear
+are original exact distances, and the supertoroid is a bound that reduces to the torus at unit exponents.
 See [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md). Licensed MIT.

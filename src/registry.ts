@@ -1,5 +1,5 @@
 import type { AnySdfDefinition } from './types.js';
-import { sphere, box, roundedBox, torus, capsule, cylinder, cone, cappedCone, octahedron, parallelepiped, hemisphere, cutSphere, cutHollowSphere, tube, cappedTorus, roundCone, roundedCylinder, boxFrame, hexPrism, triPrism, pyramid, link, solidAngle, ellipsoid } from './primitives/index.js';
+import { sphere, box, roundedBox, torus, capsule, cylinder, cone, cappedCone, octahedron, parallelepiped, hemisphere, cutSphere, cutHollowSphere, tube, cappedTorus, roundCone, roundedCylinder, boxFrame, hexPrism, triPrism, pyramid, link, solidAngle, ellipsoid, bicone, deathStar, rhombicPrism, starPrism, facetedGem, spurGear, supertoroid } from './primitives/index.js';
 
 /** All primitives keyed by id. */
 export const SDF_PRIMITIVE_REGISTRY = {
@@ -27,6 +27,13 @@ export const SDF_PRIMITIVE_REGISTRY = {
   link,
   solidAngle,
   ellipsoid,
+  bicone,
+  deathStar,
+  rhombicPrism,
+  starPrism,
+  facetedGem,
+  spurGear,
+  supertoroid,
 } as const;
 
 export type SdfPrimitiveId = keyof typeof SDF_PRIMITIVE_REGISTRY;

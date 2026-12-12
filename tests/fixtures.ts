@@ -11,6 +11,15 @@ export interface PrimitiveFixture {
 
 const S3 = Math.sqrt(3);
 const SQ2 = Math.SQRT1_2;
+const dsA = (1 - 0.75 * 0.75 + 0.9 * 0.9) / (2 * 0.9);
+const dsB = Math.sqrt(1 - dsA * dsA);
+const stE = Math.pow(2, -0.5 * 0.55);
+const stOuterS = (1 + stE * 0.32) * stE;
+const stInnerS = (1 - stE * 0.32) * stE;
+const stMidS = stE;
+const stY = stE * 0.32;
+const gemPhi = Math.PI / 8;
+const gemCircum = 0.9 / Math.cos(gemPhi);
 
 export const FIXTURES: Record<string, PrimitiveFixture> = {
   sphere: { surface: [[1, 0, 0], [0, -1, 0], [0, 0, 1], [0.6, 0.8, 0]], interior: [[0, 0, 0], [0.5, 0.2, 0.1]], exterior: [[1.5, 0, 0], [0, 0, -2]], extent: 2 },
@@ -37,4 +46,11 @@ export const FIXTURES: Record<string, PrimitiveFixture> = {
   link: { surface: [[0.62, 0, 0], [0.38, 0, 0], [0, 1.02, 0], [0.5, 0, 0.12]], interior: [[0.5, 0, 0], [0, 0.9, 0], [-0.5, -0.3, 0.05]], exterior: [[0, 0, 0], [0, 1.1, 0], [0.5, 0, 0.2]], extent: 1.5 },
   solidAngle: { surface: [[0, 1, 0], [0, 0, 0], [0.5 * Math.sin(0.6), 0.5 * Math.cos(0.6), 0], [0, 0.8, -0.8 * Math.tan(0.6)]], interior: [[0, 0.5, 0], [0.3, 0.6, 0]], exterior: [[0, -0.5, 0], [0.5, 0.3, 0], [0, 1.1, 0]], extent: 1.5 },
   ellipsoid: { surface: [[1, 0, 0], [0, 0.6, 0], [0, 0, -0.4], [0.6, 0.48, 0]], interior: [[0, 0, 0], [0.5, 0.2, 0.1]], exterior: [[1.1, 0, 0], [0, 0.7, 0], [0, 0, 0.5]], extent: 1.5 },
+  bicone: { surface: [[0, 0.9, 0], [0, -0.9, 0], [0.6, 0, 0], [0, 0, -0.6], [0.3, 0.45, 0]], interior: [[0, 0, 0], [0.1, 0.2, 0]], exterior: [[0, 1.1, 0], [0.8, 0, 0], [0.5, 0.6, 0]], extent: 1.6 },
+  deathStar: { surface: [[0, -1, 0], [1, 0, 0], [0, 0, -1], [0, 0.15, 0], [dsB, dsA, 0]], interior: [[0, 0, 0], [0, -0.3, 0]], exterior: [[0, 1.4, 0], [1.3, 0, 0], [0, 0.95, 0]], extent: 1.8 },
+  rhombicPrism: { surface: [[0.96, 0, 0], [-0.96, 0, 0], [0, 0, 0.61], [0, 0.6, 0], [0, -0.6, 0], [0.96, 0.6, 0]], interior: [[0, 0, 0], [0.2, 0.1, 0.1]], exterior: [[1.3, 0, 0], [0, 0.8, 0], [0, 0, 0.9]], extent: 1.6 },
+  starPrism: { surface: [[0, 0, 0.85], [0.85 * Math.sin((2 * Math.PI) / 5), 0, 0.85 * Math.cos((2 * Math.PI) / 5)], [0, 0.55, 0], [0, -0.55, 0]], interior: [[0, 0, 0], [0, 0.2, 0.2]], exterior: [[0, 0, 1.1], [0, 0.8, 0], [1.2, 0, 0]], extent: 1.4 },
+  facetedGem: { surface: [[0, 0.55, 0], [0, -0.55, 0], [0, 0.23, 0.9], [0, 0.55, 0.5], [gemCircum * Math.sin(gemPhi), 0.23, gemCircum * Math.cos(gemPhi)]], interior: [[0, 0, 0], [0, 0.3, 0.15]], exterior: [[0, 0.8, 0], [0, -0.8, 0], [0, 0.23, 1.3]], extent: 1.5 },
+  spurGear: { surface: [[0, 0, 1], [0, 0, 0.28], [0, 0.26, 0.5], [0.7 * Math.sin(Math.PI / 10), 0, 0.7 * Math.cos(Math.PI / 10)]], interior: [[0, 0, 0.5], [0, 0.1, 0.85]], exterior: [[0, 0, 0], [0, 0, 1.35], [0, 0.5, 0.5]], extent: 1.25 },
+  supertoroid: { surface: [[stOuterS, stY, stOuterS], [stInnerS, stY, stInnerS], [stMidS, 0.32, stMidS], [stOuterS, -stY, stOuterS]], interior: [[stMidS, 0, stMidS], [stMidS, 0.05, stMidS]], exterior: [[0, 0, 0], [0, 1.2, 0], [1.7, 0, 0]], extent: 1.8 },
 };

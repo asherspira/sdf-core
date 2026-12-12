@@ -9,6 +9,11 @@ export function sign(x: number): number {
   return x > 0 ? 1 : x < 0 ? -1 : 0;
 }
 
+/** GLSL mod(): x - y * floor(x / y). */
+export function mod(x: number, y: number): number {
+  return x - y * Math.floor(x / y);
+}
+
 export function length2(x: number, y: number): number {
   return Math.sqrt(x * x + y * y);
 }

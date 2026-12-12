@@ -7,13 +7,14 @@ A change that breaks any rule below is a bug, even if the tests happen to pass.
 
 - Right-handed, **Y-up**: `+X` right, `+Y` up, `+Z` toward the viewer.
 - Every primitive is **centred at the origin** `(0, 0, 0)`. Where a shape has a natural apex/base
-  (cone, pyramid, hemisphere, round cone, capped cone) it is centred on its **bounding box** along Y so the
+  (cone, pyramid, hemisphere, round cone, capped cone, bicone, faceted gem) it is centred on its **bounding box** along Y so the
   origin is inside. Documented exceptions where the origin is the shape's defining centre rather than
-  inside it: `torus`, `cappedTorus`, `tube`, `link`, `boxFrame` (hollow shapes), `cutHollowSphere` and
-  `cutSphere` (sphere centre), `solidAngle` (apex = sphere centre, on the surface).
-- **Axis-aligned primitives use the Y axis.** Torus / capped torus lie in the XZ plane with the hole along Y;
-  cylinder, capsule, cones, tube, prisms, pyramid, hemisphere and cut spheres have their axis along Y; the chain
-  link is elongated along Y.
+  inside it: `torus`, `cappedTorus`, `supertoroid`, `tube`, `link`, `boxFrame` (hollow shapes), `spurGear`
+  when `boreRadius > 0` (origin lies in the bore), `cutHollowSphere`, `cutSphere` and `deathStar` (sphere centre),
+  `solidAngle` (apex = sphere centre, on the surface).
+- **Axis-aligned primitives use the Y axis.** Torus / capped torus / supertoroid lie in the XZ plane with the hole along Y;
+  cylinder, capsule, cones, bicone, tube, prisms (hexagonal, triangular, rhombic, star), pyramid, hemisphere, cut spheres,
+  death star, faceted gem and spur gear have their axis along Y; the chain link is elongated along Y.
 - `canonicalAxis` records this. `'isotropic'` means "no single distinguished axis" (sphere, box, rounded box,
   box frame, octahedron, ellipsoid).
 
@@ -52,7 +53,7 @@ Anything else (e.g. `ellipsoid`, non-uniformly scaled shapes, smooth booleans) i
 
 The test suite enforces this for every primitive: numerical gradient magnitude (tolerance 1e-5, interior and
 exterior samples, creases auto-detected and skipped), projection-to-surface, 1-Lipschitz pairs, plus brute-force
-polyhedron distance for the pyramid, octahedron and parallelepiped. `isExact: false` primitives must
+polyhedron distance for the pyramid, octahedron, parallelepiped and faceted gem. `isExact: false` primitives must
 demonstrably violate `|∇f| = 1` somewhere.
 
 CSG operations carry `exactness`: hard union is exact outside only; hard intersection/subtraction are exact
