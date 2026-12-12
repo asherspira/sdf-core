@@ -1,0 +1,53 @@
+{
+  "name": "sdf-core",
+  "version": "0.1.0",
+  "description": "Zero-dependency, dual-target (TypeScript + GLSL ES 3.00) signed distance function primitives, CSG operations and falloff helpers in a canonical Y-up right-handed space.",
+  "type": "module",
+  "license": "MIT",
+  "author": "Asher Spira",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/asherspira/sdf-core.git"
+  },
+  "keywords": [
+    "sdf",
+    "signed-distance-function",
+    "glsl",
+    "raymarching",
+    "csg",
+    "typescript"
+  ],
+  "sideEffects": false,
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "AGENTS.md",
+    "LICENSE",
+    "THIRD_PARTY_NOTICES.md"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "scripts": {
+    "build": "tsc -p tsconfig.build.json",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run",
+    "check:glsl": "node scripts/check-glsl.mjs",
+    "prepare": "npm run build"
+  },
+  "devDependencies": {
+    "@types/node": "^22.20.8",
+    "typescript": "^5.9.3",
+    "vitest": "^3.2.7"
+  }
+}
