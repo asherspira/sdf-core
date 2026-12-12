@@ -5,7 +5,12 @@ import {
   SDF_PRIMITIVE_REGISTRY,
   getSdfPrimitive,
   sdBox,
+  sdHexPrism,
   sdParallelepiped,
+  sdRhombicPrism,
+  sdSpurGear,
+  sdStarPrism,
+  sdSupertoroid,
   sdTorus,
 } from '../src/index.js';
 import type { Vec3 } from '../src/index.js';
@@ -17,8 +22,8 @@ const EIKONAL_TOL = 1e-5;
 const SAMPLES = 1500;
 
 describe('registry', () => {
-  it('has 24 primitives with unique ids that match their registry keys', () => {
-    expect(SDF_PRIMITIVES.length).toBe(24);
+  it('has 31 primitives with unique ids that match their registry keys', () => {
+    expect(SDF_PRIMITIVES.length).toBe(31);
     const ids = SDF_PRIMITIVES.map((d) => d.id);
     expect(new Set(ids).size).toBe(ids.length);
     for (const [key, def] of Object.entries(SDF_PRIMITIVE_REGISTRY)) expect(def.id).toBe(key);
@@ -122,7 +127,7 @@ describe.each(SDF_PRIMITIVES.map((d) => [d.id, d] as const))('primitive %s', (id
 });
 
 describe('canonical Y-up alignment', () => {
-  const revolvedAboutY = ['sphere', 'torus', 'capsule', 'cylinder', 'cone', 'cappedCone', 'roundCone', 'roundedCylinder', 'tube', 'hemisphere', 'cutSphere', 'cutHollowSphere', 'solidAngle'];
+  const revolvedAboutY = ['sphere', 'torus', 'capsule', 'cylinder', 'cone', 'cappedCone', 'roundCone', 'roundedCylinder', 'tube', 'hemisphere', 'cutSphere', 'cutHollowSphere', 'solidAngle', 'bicone', 'deathStar'];
 
   it.each(revolvedAboutY)('%s is rotationally symmetric about Y', (id) => {
     const f = sdfOf(getSdfPrimitive(id)!);
@@ -179,6 +184,10 @@ describe('canonical Y-up alignment', () => {
     along('hexPrism', 0.65, 0.65);
     along('triPrism', 0.65, 0.65);
     along('link', 0.9, 0.9);
+    along('bicone', 0.5, 0.85);
+    along('rhombicPrism', 0.4, 1.2);
+    along('starPrism', 0.4, 1.05);
+    along('facetedGem', 0.4, 1.15);
   });
 
   it('cone and pyramid apex point to +Y and are centred on their bounding box', () => {
@@ -271,6 +280,68 @@ describe('cross-checks', () => {
     for (let i = 0; i < 500; i++) {
       const p = randomPoint(r, 2);
       expect(SDF_PRIMITIVE_REGISTRY.ellipsoid.eval(p, { radii: [1, 1, 1] })).toBeCloseTo(SDF_PRIMITIVE_REGISTRY.sphere.eval(p, { radius: 1 }), 12);
+    }
+  });
+
+  it('supertoroid with unit exponents matches the torus away from the axis clamp', () => {
+    const r = rng(15);
+    const majorRadius = 1;
+    const minorRadius = 0.25;
+    let checked = 0;
+    for (let i = 0; i < 2000; i++) {
+      const p = randomPoint(r, 1.8);
+      const rho = Math.hypot(p[0], p[2]);
+      if (Math.abs(p[0]) < 1e-3 || Math.abs(p[2]) < 1e-3 || Math.abs(p[1]) < 1e-3 || Math.abs(rho - majorRadius) < 1e-3) continue;
+      checked++;
+      expect(sdSupertoroid(p, majorRadius, minorRadius, 1, 1)).toBeCloseTo(sdTorus(p, majorRadius, minorRadius), 5);
+    }
+    expect(checked).toBeGreaterThan(500);
+  });
+
+  it('rhombicPrism with equal diagonals and no rounding is a square box rotated 45 degrees', () => {
+    const r = rng(16);
+    const a = 0.8;
+    const h = 0.5;
+    const s = a / Math.SQRT2;
+    const c = Math.cos(Math.PI / 4);
+    const sn = Math.sin(Math.PI / 4);
+    for (let i = 0; i < 1500; i++) {
+      const p = randomPoint(r, 1.6);
+      const q: Vec3 = [c * p[0] + sn * p[2], p[1], -sn * p[0] + c * p[2]];
+      expect(sdRhombicPrism(p, a, a, h, 0)).toBeCloseTo(sdBox(q, [s, h, s]), 8);
+    }
+  });
+
+  it('starPrism with angleDivisor 2 matches a regular hexagonal prism up to rotation', () => {
+    const r = rng(17);
+    const inradius = 0.5;
+    const halfHeight = 0.7;
+    const n = 6;
+    const outerRadius = inradius / Math.cos(Math.PI / n);
+    for (let i = 0; i < 1500; i++) {
+      const p = randomPoint(r, 1.4);
+      // Tips point along +Z; the hex prism's vertices lie on the X axis. -90° about Y aligns them.
+      const q: Vec3 = [p[2], p[1], -p[0]];
+      expect(sdStarPrism(p, outerRadius, n, 2, halfHeight)).toBeCloseTo(sdHexPrism(q, inradius, halfHeight), 5);
+    }
+  });
+
+  it('spurGear is solid at the origin when the bore is closed, and the open bore is boreRadius - rho', () => {
+    const rootRadius = 0.7;
+    const tipRadius = 1;
+    const teeth = 10;
+    const toothHalfAngleBase = 0.17;
+    const toothHalfAngleTip = 0.09;
+    const halfHeight = 0.26;
+    expect(sdSpurGear([0, 0, 0], rootRadius, tipRadius, 0, teeth, toothHalfAngleBase, toothHalfAngleTip, halfHeight)).toBeLessThan(0);
+    const boreRadius = 0.28;
+    const r = rng(18);
+    for (let i = 0; i < 400; i++) {
+      const ang = r() * Math.PI * 2;
+      const rho = r() * boreRadius;
+      const y = (r() * 2 - 1) * halfHeight;
+      const p: Vec3 = [rho * Math.sin(ang), y, rho * Math.cos(ang)];
+      expect(sdSpurGear(p, rootRadius, tipRadius, boreRadius, teeth, toothHalfAngleBase, toothHalfAngleTip, halfHeight)).toBeCloseTo(boreRadius - rho, 8);
     }
   });
 });
